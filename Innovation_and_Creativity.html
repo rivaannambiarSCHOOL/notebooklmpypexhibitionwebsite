@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="riso">
+  <title>Innovation &amp; Creativity — Grade 5 PYP Exhibition Showcase</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,100..900;1,100..900&family=Work+Sans:ital,wght@0,100..900;1,100..900&family=Space+Mono:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Riso style tokens */
+      --background: #f7f3ea;               /* warm uncoated paper */
+      --surface-container-low: #ffffff;    /* bright white stock, for cards */
+      --surface-container: #efe8d8;        /* darker paper, for a recessed panel */
+      --surface-container-high: #fff8b3;   /* pale yellow stock, the alternate card */
+
+      /* Ink */
+      --on-surface: #1d2a5a;               /* navy drum: all body text */
+      --on-surface-variant: #3d4775;       /* lighter navy: captions, secondary text */
+
+      /* Rules */
+      --outline: #1d2a5a;                  /* navy: 2px block borders and rules */
+      --outline-variant: #c3c6d9;          /* pale navy: hairline dividers, never text */
+
+      /* Accents */
+      --primary: #006aa8;                  /* riso blue: headlines, links, fills */
+      --on-primary: #ffffff;
+      --primary-container: #ffe800;        /* yellow flood: highlights, secondary button */
+      --on-primary-container: #1d2a5a;
+      --secondary: #ff52b4;                /* fluoro pink: fills, offsets, misregistration; never text */
+      --tertiary: #d00074;                 /* magenta: kickers, deltas, small emphasis text */
+      --error: #c0262d;
+      --on-error: #ffffff;
+
+      /* Data series, in order of use */
+      --data-1: #0078bf;                   /* pure riso blue */
+      --data-2: #d00074;                   /* magenta */
+      --data-3: #1d2a5a;                   /* navy */
+      --data-4: #d9531e;                   /* riso orange */
+      --data-context: #b4b8cc;             /* context series and gridlines */
+
+      /* Fonts */
+      --font-headline: 'Archivo', sans-serif;
+      --font-body: 'Work Sans', sans-serif;
+      --font-label: 'Space Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.5rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --misregister: 3px 2px 0 rgb(255 82 180 / 0.85);
+      --ink-border: 2px solid var(--outline);
+      --ink-hairline: 1px solid var(--outline-variant);
+      --offset-pink: 5px 5px 0 var(--secondary);
+      --offset-blue: 5px 5px 0 var(--primary);
+      --offset-sm: 3px 3px 0 var(--primary);
+      --offset-sm-pink: 3px 3px 0 var(--secondary);
+      --offset-pressed: 1px 1px 0 var(--primary);
+      --halftone: radial-gradient(rgb(29 42 90 / 0.07) 1px, transparent 1.2px);
+      --halftone-size: 6px 6px;
+
+      /* 2. Shared semantic & foundation tokens */
+      --positive: #0d7a5f;
+      --warning: #b35900;
+      --focus: #006aa8;
+      --focus-ring: 0 0 0 3px var(--focus);
+
+      /* Type scale: Narrative */
+      --display-size: clamp(2.5rem, 1.5rem + 4.2vw, 4.75rem);
+      --headline-size: clamp(1.8rem, 1.2rem + 2.1vw, 2.65rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.55vw, 1.5rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+      --figure-size: clamp(2rem, 1.5rem + 1.8vw, 2.85rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      background-image: var(--halftone);
+      background-size: var(--halftone-size);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      font-weight: 400;
+      line-height: 1.6;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow-x: clip;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .misregister {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.02;
+      color: var(--primary);
+      text-shadow: var(--misregister);
+      margin: 0;
+    }
+
+    h1.misregister {
+      font-size: var(--display-size);
+    }
+
+    h2.misregister {
+      font-size: var(--headline-size);
+    }
+
+    h3.subhead {
+      font-family: var(--font-headline);
+      font-weight: 800;
+      font-size: var(--subhead-size);
+      letter-spacing: -0.01em;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    .prose + .prose {
+      margin-top: var(--space-md);
+    }
+
+    .flood-highlight {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      padding: 0 var(--space-xs);
+      font-weight: 600;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .stamp {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      background: var(--primary);
+      color: var(--on-primary);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      line-height: 1.2;
+    }
+
+    .stamp-yellow {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border: var(--ink-border);
+    }
+
+    .stamp-navy {
+      background: var(--on-surface);
+      color: var(--on-primary);
+    }
+
+    /* Riso Ink Block */
+    .ink-block {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+    }
+
+    .ink-block-alt {
+      background: var(--surface-container-high);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-lg);
+    }
+
+    .ink-block-paper {
+      background: var(--surface-container);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-sm);
+      padding: var(--space-lg);
+    }
+
+    /* Buttons */
+    .riso-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border-radius: var(--rounded);
+      border: var(--ink-border);
+      cursor: pointer;
+      transition: transform var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+      text-decoration: none;
+    }
+
+    .riso-btn-primary {
+      background: var(--secondary);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm);
+    }
+
+    .riso-btn-primary:hover {
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .riso-btn-primary:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    .riso-btn-secondary {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      box-shadow: var(--offset-sm);
+    }
+
+    .riso-btn-secondary:hover {
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .riso-btn-outline {
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .riso-btn-outline:hover {
+      background: var(--surface-container-high);
+      transform: translate(1px, 1px);
+      box-shadow: var(--offset-pressed);
+    }
+
+    .riso-btn[aria-pressed="true"],
+    .riso-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: var(--offset-sm-pink);
+    }
+
+    .riso-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* Section divider */
+    .section-rule {
+      border: 0;
+      border-top: var(--ink-border);
+      margin: 0;
+    }
+
+    /* Header / Masthead */
+    .exhibition-header {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+    }
+
+    .masthead-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--ink-border);
+      padding-bottom: var(--space-sm);
+    }
+
+    .nav-jump-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-jump-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      text-decoration: underline;
+      text-decoration-color: var(--secondary);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 3px;
+    }
+
+    .nav-jump-link:hover {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .hero-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .hero-lead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .hero-subtitle {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      max-width: 52ch;
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    .central-idea-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    /* Key Figures Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .kpi-tile {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-pink);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-xs);
+    }
+
+    .kpi-tile:nth-child(even) {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-blue);
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: var(--figure-size);
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-note {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--tertiary);
+    }
+
+    /* Section wrapper */
+    .narrative-section {
+      display: grid;
+      gap: var(--space-xl);
+    }
+
+    .section-head {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      border-top: var(--ink-border);
+      padding-top: var(--space-xl);
+    }
+
+    /* LOI Matrix Section */
+    .loi-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .loi-summary-banner {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: center;
+    }
+
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(250px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .pillar-matrix-card {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      transition: transform var(--dur-short) var(--ease-out);
+    }
+
+    .loi-item {
+      border-top: var(--ink-hairline);
+      padding-top: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      transition: opacity var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+    }
+
+    .loi-item.is-highlighted {
+      background: var(--primary-container);
+      padding: var(--space-sm);
+      border-radius: var(--rounded);
+      border-top: 0;
+    }
+
+    .loi-item.is-dimmed {
+      opacity: 0.45;
+    }
+
+    .loi-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+    }
+
+    /* Space & Origami Interactive Section */
+    .split-lab {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .sim-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .svg-frame {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      min-height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .svg-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .energy-frame {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 150px;
+    }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .readout-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-sm);
+    }
+
+    .readout-cell {
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      background: var(--surface-container-low);
+      padding: var(--space-sm);
+    }
+
+    .readout-cell strong {
+      display: block;
+      font-family: var(--font-headline);
+      font-weight: 900;
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+    }
+
+    .readout-cell span {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+
+    /* Spinoff Grid */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    .spinoff-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .spinoff-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .arrow-bridge {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Robotics & AI Lab */
+    .robot-lab-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .chart-box {
+      position: relative;
+      min-height: 320px;
+      width: 100%;
+    }
+
+    .sdg-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+
+    /* Sustainable Tourism Map & Table */
+    .map-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .world-map-container {
+      width: 100%;
+      min-height: 380px;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .world-map-container svg {
+      width: 100%;
+      height: 100%;
+      min-height: 380px;
+      display: block;
+    }
+
+    .country-btn-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-blue);
+      padding: var(--space-md);
+    }
+
+    table.riso-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.96rem;
+    }
+
+    .riso-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--ink-border);
+      color: var(--on-surface);
+    }
+
+    .riso-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--ink-hairline);
+      vertical-align: top;
+    }
+
+    .riso-table tbody tr.is-featured {
+      background: var(--primary-container);
+      font-weight: 600;
+    }
+
+    /* Action Pledge Wall & Form */
+    .pledge-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+
+    .riso-input,
+    .riso-select,
+    .riso-textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded);
+    }
+
+    .riso-select {
+      padding-right: var(--space-xl);
+    }
+
+    .riso-textarea {
+      min-height: 96px;
+      resize: vertical;
+    }
+
+    .riso-input:focus,
+    .riso-select:focus,
+    .riso-textarea:focus {
+      outline: 3px solid var(--focus);
+      outline-offset: 2px;
+      box-shadow: var(--offset-sm);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+
+    .status-msg {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      min-height: 1.4em;
+      margin: 0;
+    }
+
+    .status-msg.is-error { color: var(--error); }
+    .status-msg.is-success { color: var(--positive); }
+
+    .pledge-list {
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .pledge-card {
+      background: var(--surface-container-low);
+      border: var(--ink-border);
+      border-radius: var(--rounded-lg);
+      box-shadow: var(--offset-sm-pink);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .pledge-card:nth-child(even) {
+      background: var(--surface-container-high);
+      box-shadow: var(--offset-sm);
+    }
+
+    .pledge-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      flex-wrap: wrap;
+    }
+
+    .empty-state {
+      border: var(--ink-border);
+      border-style: dashed;
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container-low);
+      padding: var(--space-xl);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+      align-items: flex-start;
+    }
+
+    /* Overprint Chart SVG Rule */
+    .overprint-mark {
+      mix-blend-mode: multiply;
+    }
+
+    /* Scroll Reveal */
+    .reveal-section {
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-section.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Sources Footer */
+    .sources-footer {
+      border-top: var(--ink-border);
+      padding-top: var(--space-xl);
+      padding-bottom: var(--space-2xl);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .sources-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .sources-list li {
+      border-top: var(--ink-hairline);
+      padding-top: var(--space-sm);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+
+    .sources-list strong {
+      display: block;
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 900px) {
+      .hero-split,
+      .split-lab,
+      .robot-lab-grid,
+      .map-grid,
+      .pledge-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .readout-strip,
+      .form-row-2 {
+        grid-template-columns: 1fr;
+      }
+      .loi-summary-banner {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal-section {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD & HERO -->
+    <header class="exhibition-header">
+      <nav class="masthead-bar" aria-label="Exhibition Sections">
+        <span class="stamp">Grade 5 PYP Exhibition // 2026</span>
+        <ul class="nav-jump-list">
+          <li><a class="nav-jump-link" href="#inquiry-matrix">3 Lines of Inquiry</a></li>
+          <li><a class="nav-jump-link" href="#space-origami">Space &amp; Origami</a></li>
+          <li><a class="nav-jump-link" href="#robotics-ai">Robotics &amp; AI</a></li>
+          <li><a class="nav-jump-link" href="#sustainable-tourism">Sustainable Tourism</a></li>
+          <li><a class="nav-jump-link" href="#social-impact">Social Impact &amp; Action</a></li>
+        </ul>
+      </nav>
+
+      <div class="hero-split">
+        <div class="hero-lead">
+          <p class="kicker">Transdisciplinary Theme: How We Express &amp; Organize Ourselves</p>
+          <h1 class="misregister">Innovation &amp; Creativity</h1>
+          <p class="hero-subtitle">
+            How folding paper geometry cleans orbital space, why NASA probes rewrite hospital surgery, how social robots comfort older adults, and how communities turn travel into forest protection.
+          </p>
+          <div class="filter-row">
+            <a class="riso-btn riso-btn-primary" href="#space-origami">
+              <i data-lucide="compass" aria-hidden="true"></i>
+              <span>Launch Origami Lab</span>
+            </a>
+            <a class="riso-btn riso-btn-secondary" href="#social-impact">
+              <i data-lucide="sparkles" aria-hidden="true"></i>
+              <span>Add PYP Action Pledge</span>
+            </a>
+          </div>
+        </div>
+
+        <aside class="ink-block-alt central-idea-card" aria-label="PYP Central Idea">
+          <span class="stamp stamp-navy">Central Idea</span>
+          <h2 class="subhead" style="font-family: var(--font-headline); font-weight: 800; font-size: var(--subhead-size); margin: 0;">
+            Creativity connects science, culture, and ethics to build a fairer planet.
+          </h2>
+          <p class="prose">
+            Across four exhibition pillars—<strong>Space Exploration</strong>, <strong>Robotics &amp; AI for Good</strong>, <strong>Sustainable Tourism</strong>, and <strong>Social Impact</strong>—Grade 5 researchers discovered that the boldest breakthroughs borrow ideas across unexpected borders.
+          </p>
+        </aside>
+      </div>
+
+      <!-- KEY EXHIBITION FIGURES -->
+      <div class="kpi-grid" role="region" aria-label="Key Research Figures">
+        <div class="kpi-tile">
+          <span class="kpi-label">NASA Spinoffs Since 1976</span>
+          <span class="kpi-value">1,600+</span>
+          <span class="kpi-note">Space tech reborn in hospitals, farms, and homes</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Global Space Economy</span>
+          <span class="kpi-value">$600B+</span>
+          <span class="kpi-note">Over 78% commercial—driving orbital debris urgency</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">PARO Adoption in Denmark</span>
+          <span class="kpi-value">80%</span>
+          <span class="kpi-note">Of nursing homes using therapeutic seal robots</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="kpi-label">Tourism Global Emissions</span>
+          <span class="kpi-value">8.8%</span>
+          <span class="kpi-note">Share of global GHG sparking green certification</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- SECTION 1: 3 LINES OF INQUIRY x 4 PILLARS -->
+    <section id="inquiry-matrix" class="narrative-section reveal-section" aria-labelledby="heading-loi">
+      <div class="section-head">
+        <p class="kicker">Section 01 // The Inquiry Blueprint</p>
+        <h2 id="heading-loi" class="misregister">Three Lenses Across Four Pillars</h2>
+        <p class="prose">
+          In the IB Primary Years Programme, a single topic becomes deeper when examined through three distinct Lines of Inquiry. Select a Line of Inquiry below to trace how <span class="flood-highlight">shaping experiences</span>, <span class="flood-highlight">diverse perspectives</span>, and <span class="flood-highlight">responsible change</span> appear inside every pillar of our exhibition.
+        </p>
+      </div>
+
+      <div class="loi-controls" role="group" aria-label="Filter by Line of Inquiry">
+        <button type="button" class="riso-btn riso-btn-outline is-active" id="loi-btn-all" onclick="setLoiFilter('all')" aria-pressed="true">All 3 Lines of Inquiry</button>
+        <button type="button" class="riso-btn riso-btn-outline" id="loi-btn-1" onclick="setLoiFilter('loi1')" aria-pressed="false">LOI 1: Shaping Experiences</button>
+        <button type="button" class="riso-btn riso-btn-outline" id="loi-btn-2" onclick="setLoiFilter('loi2')" aria-pressed="false">LOI 2: Perspectives &amp; Expression</button>
+        <button type="button" class="riso-btn riso-btn-outline" id="loi-btn-3" onclick="setLoiFilter('loi3')" aria-pressed="false">LOI 3: Responsible Innovation</button>
+      </div>
+
+      <div class="ink-block-paper loi-summary-banner" id="loi-insight-banner" aria-live="polite">
+        <span class="stamp" id="loi-banner-tag">All 3 Lines</span>
+        <p class="prose" id="loi-banner-text">
+          Every exhibition pillar answers all three inquiry questions: transforming daily human life, honoring creative viewpoints across science and culture, and protecting Earth and orbit for future generations.
+        </p>
+      </div>
+
+      <div class="matrix-grid" id="loi-matrix-grid">
+        <!-- Populated cleanly via JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 2: PILLAR 1 — SPACE EXPLORATION & ORIGAMI -->
+    <section id="space-origami" class="narrative-section reveal-section" aria-labelledby="heading-space">
+      <div class="section-head">
+        <p class="kicker">Section 02 // Pillar I: Space Exploration</p>
+        <h2 id="heading-space" class="misregister">Folding Paper Geometry Cleans Low Earth Orbit</h2>
+        <p class="prose">
+          Space debris ranges from <strong>1 millimeter flecks to objects over 1 meter wide</strong>. Conventional nets and robotic arms struggle with wildly different sizes—and a failed rigid collector that collides with debris can shatter into even more fragments. Inspired by the ancient art of origami, aerospace engineers designed a <strong>conical Kresling origami collector</strong> that packs flat inside a rocket, deploys repeatedly, absorbs directional impact, and locks debris inside a closed valve.
+        </p>
+      </div>
+
+      <div class="split-lab">
+        <!-- Interactive Kresling Origami Simulator -->
+        <div class="ink-block sim-stage">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3 class="subhead">Conical Kresling Folding Simulator</h3>
+            <span class="stamp">PLA Panels + TPU Hinges</span>
+          </div>
+
+          <div class="svg-frame" aria-label="Interactive conical Kresling origami collector diagram">
+            <svg id="kresling-svg" viewBox="0 0 420 260" role="img" aria-labelledby="kresling-svg-title">
+              <title id="kresling-svg-title">Conical Kresling Origami Collector Geometry</title>
+              <!-- Grid background lines -->
+              <line x1="20" y1="230" x2="400" y2="230" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"/>
+              <line x1="210" y1="15" x2="210" y2="245" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 4"/>
+              <!-- Dynamic polygons updated by JS -->
+              <g id="kresling-geometry"></g>
+              <!-- Target space debris particle inside capture cone -->
+              <g id="kresling-debris"></g>
+              <!-- Labels -->
+              <text id="kresling-aperture-label" x="210" y="24" text-anchor="middle" fill="var(--on-surface)" font-family="Space Mono, monospace" font-size="11" font-weight="700">TOP VALVE APERTURE: OPEN</text>
+            </svg>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <label for="kresling-slider">Actuation Fold Progress (&phi;)</label>
+              <span id="kresling-percent-label">15% — Deployed Open</span>
+            </div>
+            <input type="range" id="kresling-slider" min="0" max="100" value="15" oninput="updateKresling(this.value)" onchange="persistState()">
+          </div>
+
+          <div class="filter-row">
+            <button type="button" class="riso-btn riso-btn-secondary" onclick="setKreslingPreset(10)">State 1: Open Capture</button>
+            <button type="button" class="riso-btn riso-btn-outline" onclick="setKreslingPreset(50)">Peak Strain Barrier</button>
+            <button type="button" class="riso-btn riso-btn-primary" onclick="setKreslingPreset(92)">State 2: Bi-Stable Seal</button>
+          </div>
+
+          <div class="readout-strip">
+            <div class="readout-cell">
+              <span>Top Valve Gap</span>
+              <strong id="readout-aperture">86%</strong>
+            </div>
+            <div class="readout-cell">
+              <span>Holding Power</span>
+              <strong id="readout-power">0.0 W</strong>
+            </div>
+            <div class="readout-cell">
+              <span>Orbital Lock</span>
+              <strong id="readout-lock">Ready</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- Engineering Explanation + Bi-Stable Energy Graph -->
+        <div class="ink-block-alt sim-stage">
+          <h3 class="subhead">Why Bi-Stable Origami Saves Spacecraft Power</h3>
+          <p class="prose">
+            Researchers Tanaka, Anibha, Jung, Gul, Sun, and Dai (2024) modeled the elastic strain energy <em>U</em> during twisting and folding. Unlike a <em>quasi-stable</em> sleeve that requires constant electricity to stay closed, a <strong>bi-stable</strong> conical Kresling structure has <strong>two natural resting valleys</strong>: fully open and fully locked. Tethered servos only spend energy to push the panels over the middle deformation barrier; once locked, the debris stays trapped with zero holding power.
+          </p>
+
+          <div class="energy-frame" aria-label="Bi-stable strain energy curve">
+            <svg id="energy-svg" viewBox="0 0 360 130" role="img" aria-labelledby="energy-svg-title">
+              <title id="energy-svg-title">Bi-stable elastic strain energy curve across fold angle phi</title>
+              <line x1="30" y1="108" x2="340" y2="108" stroke="var(--outline)" stroke-width="2"/>
+              <line x1="30" y1="18" x2="30" y2="108" stroke="var(--outline)" stroke-width="2"/>
+              <path id="energy-curve-path" fill="none" stroke="var(--data-1)" stroke-width="3" stroke-linecap="round"/>
+              <circle id="energy-marker" cx="65" cy="95" r="7" fill="var(--secondary)" stroke="var(--outline)" stroke-width="2"/>
+              <text x="58" y="124" font-family="Space Mono, monospace" font-size="9" fill="var(--on-surface)" font-weight="700">STATE 1 (OPEN)</text>
+              <text x="180" y="25" text-anchor="middle" font-family="Space Mono, monospace" font-size="9" fill="var(--tertiary)" font-weight="700">ENERGY BARRIER</text>
+              <text x="275" y="124" font-family="Space Mono, monospace" font-size="9" fill="var(--on-surface)" font-weight="700">STATE 2 (SEALED)</text>
+            </svg>
+          </div>
+
+          <p class="prose">
+            <strong>Multi-Material 3D Printing &amp; Beyond:</strong> Rigid <strong>PLA</strong> panels are joined by flexible <strong>TPU</strong> dovetail-sandwich hinges for symmetric folding—making future in-orbit 3D printing feasible. Origami also enabled the <strong>James Webb Space Telescope</strong> to fold 18 mirror segments into a rocket fairing, as well as UV-curable carbon-fiber lunar beams and JAXA's CRD2 / ESA's CleanSpace-1 active debris missions.
+          </p>
+        </div>
+      </div>
+
+      <!-- NASA Spinoffs Filterable Showcase -->
+      <div style="display:grid; gap:var(--space-md);">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:var(--space-md);">
+          <div>
+            <p class="kicker">Space-to-Earth Pipeline</p>
+            <h3 class="subhead">NASA Spinoffs Shaping Everyday Life on Earth</h3>
+          </div>
+          <div class="filter-row" role="group" aria-label="Filter NASA Spinoffs">
+            <button type="button" class="riso-btn riso-btn-outline is-active" id="spin-btn-all" onclick="filterSpinoffs('all')" aria-pressed="true">All (9)</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="spin-btn-health" onclick="filterSpinoffs('health')" aria-pressed="false">Health &amp; Medicine</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="spin-btn-everyday" onclick="filterSpinoffs('everyday')" aria-pressed="false">Everyday Life</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="spin-btn-climate" onclick="filterSpinoffs('climate')" aria-pressed="false">Climate &amp; Flight</button>
+          </div>
+        </div>
+
+        <div class="card-grid" id="spinoff-grid"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: PILLAR 2 — ROBOTICS & AI FOR GOOD -->
+    <section id="robotics-ai" class="narrative-section reveal-section" aria-labelledby="heading-robotics">
+      <div class="section-head">
+        <p class="kicker">Section 03 // Pillar II: Robotics &amp; AI for Good</p>
+        <h2 id="heading-robotics" class="misregister">Human-Centered Robots &amp; SDG Cobotics</h2>
+        <p class="prose">
+          Contrary to sci-fi fears of machines replacing people, researchers at the University of British Columbia (Dr. Lillian Hung and Dr. Julie Robillard's NEST Lab) and the UN ITU AI for Good initiative show that <strong>social robots mediate human connection</strong>—never replacing caregivers, while collaborative robots (<strong>cobots</strong>) cut industrial waste and advance the UN Sustainable Development Goals.
+        </p>
+      </div>
+
+      <div class="robot-lab-grid">
+        <!-- Case Selector & Dossier -->
+        <div class="ink-block" style="display:grid; gap:var(--space-md);">
+          <div class="filter-row" role="group" aria-label="Select Robotics Case Study">
+            <button type="button" class="riso-btn riso-btn-outline is-active" id="bot-btn-paro" onclick="selectRobotCase('paro')" aria-pressed="true">PARO Seal</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="bot-btn-therabot" onclick="selectRobotCase('therabot')" aria-pressed="false">Therabot</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="bot-btn-recycling" onclick="selectRobotCase('recycling')" aria-pressed="false">Recycling Cobots</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="bot-btn-farming" onclick="selectRobotCase('farming')" aria-pressed="false">Agri-Cobots</button>
+          </div>
+
+          <div id="robot-dossier" aria-live="polite" style="display:grid; gap:var(--space-sm);">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="ink-block-paper" style="padding:var(--space-md);">
+            <p class="kicker" style="color:var(--primary);">Ethical Co-Design Guardrails</p>
+            <p class="prose" style="font-size:0.98rem;">
+              Professors Kerstin Dautenhahn, Shelly Levy-Tzedek, and Michelle J. Johnson emphasize three rules for responsible robotics: <strong>co-design with real patients and elders</strong>, <strong>protect voice and conversation privacy</strong>, and <strong>bridge the global income gap</strong> so assistive robots reach communities beyond high-income nations.
+            </p>
+          </div>
+        </div>
+
+        <!-- Chart.js Overprint Metric Chart -->
+        <div class="ink-block-alt" style="display:grid; gap:var(--space-md);">
+          <div>
+            <p class="kicker">Verified Benchmarks Across Pillars</p>
+            <h3 class="subhead">Measurable Outcomes From Space, Care, and Clean Grids</h3>
+          </div>
+          <div class="chart-box">
+            <canvas id="impact-chart" aria-label="Bar chart comparing verified impact percentages across exhibition pillars"></canvas>
+          </div>
+          <p class="prose" style="font-size:0.92rem; color:var(--on-surface-variant);">
+            Note: Percentages shown come directly from source studies—Costa Rica renewable electricity (98%+), NASA thermoplastic cardiac lead placement success (96.4%), Danish nursing homes using PARO (80%), commercial share of the $600B+ space economy (78%+), and travelers wanting local economic benefit (73%).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: PILLAR 3 — SUSTAINABLE TOURISM -->
+    <section id="sustainable-tourism" class="narrative-section reveal-section" aria-labelledby="heading-tourism">
+      <div class="section-head">
+        <p class="kicker">Section 04 // Pillar III: Sustainable Tourism</p>
+        <h2 id="heading-tourism" class="misregister">Leaving Destinations Better Than We Found Them</h2>
+        <p class="prose">
+          Tourism reached <strong>1.4 billion international arrivals</strong> and contributed <strong>USD 10.9 trillion</strong> (10% of global GDP) in 2024—yet it also generates <strong>8.8% of global greenhouse-gas emissions</strong>. That is why the sustainable tourism market is projected to more than double from <strong>$172 billion (2022) to $374 billion by 2028</strong>. Explore five verified global models on the vector map below.
+        </p>
+      </div>
+
+      <div class="map-grid">
+        <!-- D3 Vector World Map -->
+        <div class="ink-block" style="display:grid; gap:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3 class="subhead">Global Sustainable Tourism Atlas</h3>
+            <span class="stamp">Natural Earth Vector Map</span>
+          </div>
+
+          <div class="world-map-container" id="tourism-map-wrap">
+            <svg id="tourism-map-svg" viewBox="0 0 720 380" role="img" aria-labelledby="map-svg-title">
+              <title id="map-svg-title">World vector map showing five sustainable tourism exemplars</title>
+            </svg>
+          </div>
+
+          <div class="country-btn-list" role="group" aria-label="Select Sustainable Tourism Country">
+            <button type="button" class="riso-btn riso-btn-outline is-active" id="tour-btn-bhutan" onclick="selectTourism('bhutan')" aria-pressed="true">Bhutan</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="tour-btn-costarica" onclick="selectTourism('costarica')" aria-pressed="false">Costa Rica</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="tour-btn-slovenia" onclick="selectTourism('slovenia')" aria-pressed="false">Slovenia</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="tour-btn-fiji" onclick="selectTourism('fiji')" aria-pressed="false">Six Senses Fiji</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="tour-btn-mdumbi" onclick="selectTourism('mdumbi')" aria-pressed="false">Mdumbi, South Africa</button>
+          </div>
+          <p class="prose" style="font-size:0.88rem; color:var(--on-surface-variant);">
+            Boundaries: Natural Earth (public domain). Click any marker or button to inspect local policy and conservation data.
+          </p>
+        </div>
+
+        <!-- Selected Tourism Dossier + Traveler Sentiment Chart -->
+        <div style="display:grid; gap:var(--space-lg);">
+          <div class="ink-block-alt" id="tourism-dossier" aria-live="polite" style="display:grid; gap:var(--space-sm);">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="ink-block" style="display:grid; gap:var(--space-sm);">
+            <p class="kicker">Booking.com 2025 Survey (32,000 Travelers, 34 Countries)</p>
+            <h3 class="subhead">What Modern Travelers Demand</h3>
+            <div class="chart-box" style="min-height:200px;">
+              <canvas id="tourism-chart" aria-label="Chart of traveler sustainability expectations and market growth"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5-Model Comparison Table -->
+      <div class="table-wrap" role="region" aria-label="Comparison of Five Sustainable Tourism Models">
+        <table class="riso-table">
+          <thead>
+            <tr>
+              <th scope="col">Destination</th>
+              <th scope="col">Scale &amp; Governance</th>
+              <th scope="col">Verified Sustainability Mechanism</th>
+              <th scope="col">Community &amp; Cultural Outcome</th>
+            </tr>
+          </thead>
+          <tbody id="tourism-table-body">
+            <tr class="is-featured">
+              <td><strong>Bhutan</strong></td>
+              <td>South Asia (National Policy)</td>
+              <td>USD 100/adult/night Sustainable Development Fee (fixed through Aug 2027); 60%+ constitutional forest cover</td>
+              <td>Funds free healthcare, education, and carbon-negative heritage preservation</td>
+            </tr>
+            <tr>
+              <td><strong>Costa Rica</strong></td>
+              <td>Central America (National)</td>
+              <td>98%+ renewable electricity; Payment for Environmental Services (PSA) restoring ~60% forest cover</td>
+              <td>Pacuare Reserve leatherback turtle patrols turn ecotourism into citizen science</td>
+            </tr>
+            <tr>
+              <td><strong>Slovenia</strong></td>
+              <td>Europe (National Certification)</td>
+              <td>Green Scheme (GSST) using third-party GSTC &amp; ETIS criteria; 200+ members, 59 certified destinations</td>
+              <td>Replaces greenwashing with Bronze–Platinum audits (Ljubljana at Platinum)</td>
+            </tr>
+            <tr>
+              <td><strong>Six Senses Fiji</strong></td>
+              <td>Malolo Island (Property)</td>
+              <td>100% solar microgrid with Tesla battery storage; rainwater harvesting &amp; reverse-osmosis bottling</td>
+              <td>Eliminates single-use plastic bottles and sources from local Fijian artisans</td>
+            </tr>
+            <tr>
+              <td><strong>Mdumbi</strong></td>
+              <td>South Africa (Community)</td>
+              <td>Community-based eco-lodge model with shared local ownership</td>
+              <td>Direct revenue funds neighborhood clinics, schools, and cultural exchange</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 5: PILLAR 4 — SOCIAL IMPACT & PYP ACTION WALL -->
+    <section id="social-impact" class="narrative-section reveal-section" aria-labelledby="heading-social">
+      <div class="section-head">
+        <p class="kicker">Section 05 // Pillar IV: Social Impact &amp; Student Action</p>
+        <h2 id="heading-social" class="misregister">Creative Minds Turn Waste Into Community Value</h2>
+        <p class="prose">
+          Urban strategist Paul Currie (ICLEI Africa) notes that <em>creative approaches cut across language barriers and invite everyone into sustainability</em>. Whether transforming Tenerife's dry ravines into living botanical classrooms, teaching Amsterdam visitors circular fashion, or engineering algae panels that out-absorb a forest, social impact begins when designers ask: <strong>who else can this help?</strong>
+        </p>
+      </div>
+
+      <!-- 6 Circular & Social Innovations Grid -->
+      <div class="card-grid" id="social-innovations-grid">
+        <article class="ink-block spinoff-card">
+          <div class="spinoff-meta">
+            <span class="stamp">London // Bio-Design</span>
+            <span class="arrow-bridge">1 Panel = 100 Trees/Day</span>
+          </div>
+          <h3 class="subhead">Arborea BioSolar Leaf</h3>
+          <p class="prose">Edible microalgae grow inside slim rooftop panels, capturing urban CO2 at 100× the rate of trees per surface area while producing sustainable food protein.</p>
+        </article>
+
+        <article class="ink-block-alt spinoff-card">
+          <div class="spinoff-meta">
+            <span class="stamp">McDonald's &times; Ford</span>
+            <span class="arrow-bridge">Coffee Waste &rarr; Auto Parts</span>
+          </div>
+          <h3 class="subhead">Bioengineered Car Components</h3>
+          <p class="prose">Roasted coffee chaff waste is transformed into lighter, heat-resistant vehicle parts—reducing petroleum plastic use and vehicle weight simultaneously.</p>
+        </article>
+
+        <article class="ink-block spinoff-card">
+          <div class="spinoff-meta">
+            <span class="stamp">Hong Kong Univ.</span>
+            <span class="arrow-bridge">Waste Heat &rarr; Power</span>
+          </div>
+          <h3 class="subhead">Low-Grade Thermal Charging Cell</h3>
+          <p class="prose">Captures everyday heat escaping from laptops, ovens, and air-conditioner exhausts and converts it into usable electricity for repeat household charging.</p>
+        </article>
+
+        <article class="ink-block-alt spinoff-card">
+          <div class="spinoff-meta">
+            <span class="stamp">Sweden // Mobility</span>
+            <span class="arrow-bridge">Dynamic EV Rail</span>
+          </div>
+          <h3 class="subhead">Roads That Charge Electric Vehicles</h3>
+          <p class="prose">An embedded electric rail safely beneath the road surface recharges cars via a retractable arm as they drive—shrinking heavy battery requirements.</p>
+        </article>
+
+        <article class="ink-block spinoff-card">
+          <div class="spinoff-meta">
+            <span class="stamp">Shanghai // AI Civic Tech</span>
+            <span class="arrow-bridge">Vision Sorting</span>
+          </div>
+          <h3 class="subhead">JD.com AI Trash-Sorting App</h3>
+          <p class="prose">Residents snap a photo of household waste and computer vision immediately classifies it as recyclable, wet, dry, or hazardous to prevent landfill contamination.</p>
+        </article>
+
+        <article class="ink-block-alt spinoff-card">
+          <div class="spinoff-meta">
+            <span class="stamp">UK // Circular Fashion</span>
+            <span class="arrow-bridge">Zero-Waste Loop</span>
+          </div>
+          <h3 class="subhead">Teemill &amp; Fashion for Good</h3>
+          <p class="prose">Powered by renewable energy, Teemill turns returned worn-out t-shirts into fresh cotton fiber—mirroring Amsterdam's interactive Fashion for Good museum.</p>
+        </article>
+      </div>
+
+      <!-- Grade 5 PYP Action Pledge & Inquiry Wall -->
+      <div class="pledge-layout">
+        <form class="ink-block-alt form-grid" id="pledge-form" onsubmit="handlePledgeSubmit(event)" novalidate>
+          <div>
+            <p class="kicker">Interactive PYP Action Station</p>
+            <h3 class="subhead">Post Your Inquiry Question or Action Pledge</h3>
+          </div>
+
+          <div class="form-row-2">
+            <div class="field-group">
+              <label for="pledge-author">Your Name or Grade 5 Group</label>
+              <input class="riso-input" id="pledge-author" name="author" type="text" maxlength="48" placeholder="e.g., Maya — Space Team" required>
+            </div>
+
+            <div class="field-group">
+              <label for="pledge-pillar">Exhibition Pillar</label>
+              <select class="riso-select" id="pledge-pillar" name="pillar">
+                <option value="Space Exploration">Space Exploration</option>
+                <option value="Robotics & AI for Good">Robotics &amp; AI for Good</option>
+                <option value="Sustainable Tourism">Sustainable Tourism</option>
+                <option value="Social Impact">Social Impact</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="pledge-loi">Line of Inquiry Connection</label>
+            <select class="riso-select" id="pledge-loi" name="loi">
+              <option value="LOI 1: Shaping Experiences">LOI 1: How Innovation Shapes Experiences</option>
+              <option value="LOI 2: Perspectives & Expression">LOI 2: Perspectives on Exploration &amp; Expression</option>
+              <option value="LOI 3: Responsible Positive Change">LOI 3: Responsible Innovation for Positive Change</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="pledge-note">Action Pledge or Wonder Question (min 12 chars)</label>
+            <textarea class="riso-textarea" id="pledge-note" name="note" maxlength="240" placeholder="What small responsible innovation will you test or share this month?" required></textarea>
+          </div>
+
+          <p class="status-msg" id="pledge-status" role="status" aria-live="polite"></p>
+
+          <div class="form-actions">
+            <button type="submit" class="riso-btn riso-btn-primary">
+              <i data-lucide="send" aria-hidden="true"></i>
+              <span>Pin to Zine Board</span>
+            </button>
+            <button type="button" class="riso-btn riso-btn-outline" onclick="loadSamplePledges()">Load Student Examples</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="export-pledges-btn" onclick="exportPledgesCsv()">Export CSV</button>
+            <button type="button" class="riso-btn riso-btn-outline" id="clear-pledges-btn" onclick="clearPledges(this)">Clear Board</button>
+          </div>
+        </form>
+
+        <div style="display:grid; gap:var(--space-md);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+            <h3 class="subhead">Exhibition Zine Board</h3>
+            <span class="stamp" id="pledge-count-badge">0 Notes Pinned</span>
+          </div>
+          <div id="pledge-board-container" aria-live="polite"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXHIBITION SOURCES & ATTRIBUTION -->
+    <footer class="sources-footer">
+      <div>
+        <p class="kicker">Exhibition Bibliography &amp; Attribution</p>
+        <h3 class="subhead">Grounded Research Sources</h3>
+      </div>
+      <ul class="sources-list">
+        <li>
+          <strong>Origami Space Debris Collectors</strong>
+          Tanaka, Y., Anibha, A. A., Jung, L., Gul, R., Sun, J., &amp; Dai, R. (2024), Conical Kresling Origami Debris Collector; Wang, J. et al. (2025), Center-Folding Plate Mechanism, J. Mech. Design; JAXA CRD2 &amp; ESA CleanSpace-1 / OMLET.
+        </li>
+        <li>
+          <strong>NASA Spinoffs &amp; Space Economy</strong>
+          NASA Health &amp; Medicine Spinoffs; NASA Spinoff 2023 &amp; Home &amp; City; Kennedy Space Center Payload Blog; NASA T2 Portal (ECOSTRESS / IrriWatch); WDHB Space Innovation Report (2025).
+        </li>
+        <li>
+          <strong>Social Robots &amp; SDG Cobotics</strong>
+          UBC Beyond (Dr. Lillian Hung &amp; Dr. Julie Robillard, NEST Lab); UN ITU AI for Good (Šabanović, Bethel, Dautenhahn, Johnson, Levy-Tzedek); International Federation of Robotics (SDGs 2, 3, 4, 5, 7, 9); ESA Automation &amp; DEMM Engineering.
+        </li>
+        <li>
+          <strong>Sustainable Tourism &amp; Social Impact</strong>
+          SUMAS 2026 Sustainable Tourism Guide (UNWTO, WTTC, Nature Communications, GSTC, Bhutan SDF, Costa Rica PSA, Slovenia GSST, Six Senses Fiji, Mdumbi); Enel / Statista / Booking.com 2025; Sustainable Travel Int'l (Pacuare Reserve); ICLEI CityTalk; Creative West; Board of Innovation.
+        </li>
+      </ul>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =====================================================================
+       DATA MODELS (backtick literals used for all strings)
+       ===================================================================== */
+    var LOI_META = {
+      all: {
+        tag: `All 3 Lines`,
+        text: `Every exhibition pillar answers all three inquiry questions: transforming daily human life, honoring creative viewpoints across science and culture, and protecting Earth and orbit for future generations.`
+      },
+      loi1: {
+        tag: `LOI 1 // Shaping Experiences`,
+        text: `How innovation and creativity reshape human experiences—from Hubble imaging clarifying biopsies and PARO calming care-home anxiety to eco-resorts turning vacations into wildlife conservation.`
+      },
+      loi2: {
+        tag: `LOI 2 // Perspectives & Expression`,
+        text: `How cross-disciplinary curiosity connects paper folding to orbital rockets, cultural arts to city sustainability, and participatory co-design to empathetic eldercare robotics.`
+      },
+      loi3: {
+        tag: `LOI 3 // Responsible Innovation`,
+        text: `How ethical standards—bi-stable low-energy actuators, third-party GSTC audits, voice privacy, and circular bio-materials—ensure technology leaves Earth and orbit healthier.`
+      }
+    };
+
+    var MATRIX_PILLARS = [
+      {
+        title: `Space Exploration`,
+        badge: `Pillar I`,
+        loi1: `Memory foam, scratch-resistant visors, CMOS phone cameras, and polymer-coated heart leads (96.4% placement success) transform daily comfort and medicine.`,
+        loi2: `Conical Kresling origami borrows paper-folding geometry to pack 18 JWST mirrors and capture 1 mm–1 m space debris.`,
+        loi3: `Bi-stable origami locks debris with zero holding power, while JPL's ECOSTRESS satellite helps farmers cut unnecessary irrigation.`
+      },
+      {
+        title: `Robotics & AI for Good`,
+        badge: `Pillar II`,
+        loi1: `PARO robotic seals (in 80% of Danish nursing homes) and Therabot ease stress, loneliness, and pediatric interview anxiety.`,
+        loi2: `Participatory co-design lets elders, clinicians, and children shape how robots speak, listen, and remember favorite music.`,
+        loi3: `Cobots recycle EV batteries and solar panels, cut factory waste, and support UN SDGs 2, 3, 4, 5, 7, and 9 with privacy guardrails.`
+      },
+      {
+        title: `Sustainable Tourism`,
+        badge: `Pillar III`,
+        loi1: `Costa Rica's Pacuare Reserve turns beaches into outdoor turtle-research classrooms, enriching both travelers and hosts.`,
+        loi2: `Tenerife's ethnographic eco-garden and Mdumbi's shared lodge celebrate indigenous heritage and local storytelling.`,
+        loi3: `Bhutan's $100/night Sustainable Development Fee funds free healthcare and 60%+ forest cover; Slovenia certifies 59 green destinations.`
+      },
+      {
+        title: `Social Impact`,
+        badge: `Pillar IV`,
+        loi1: `HKU thermal cells convert appliance heat into electricity, and JD.com's AI app simplifies daily waste sorting in Shanghai.`,
+        loi2: `ICLEI and Creative West show art and circular design—like Amsterdam's Fashion for Good—bridge language barriers.`,
+        loi3: `Arborea algae panels absorb 100 trees' worth of CO2 per panel daily, while McDonald's & Ford turn coffee waste into car parts.`
+      }
+    ];
+
+    var SPINOFFS = [
+      {
+        id: `sp-cardiac`,
+        category: `health`,
+        tag: `Health & Medicine`,
+        origin: `High-Speed Aircraft Composites`,
+        earth: `Cardiac Resynchronization Leads`,
+        metric: `96.4% placement success`,
+        detail: `Flexible NASA thermoplastic resin coats pacemaker-like leads so physicians thread them safely through narrow veins.`
+      },
+      {
+        id: `sp-leds`,
+        category: `health`,
+        tag: `Health & Medicine`,
+        origin: `ISS Plant-Growth LEDs`,
+        earth: `Pain Relief & Circadian Lighting`,
+        metric: `Wound & pediatric care`,
+        detail: `Red and blue LED wavelengths grown for space crops now accelerate wound healing, ease oral mucositis, and power BIOS SkyBlue focus lamps.`
+      },
+      {
+        id: `sp-ccd`,
+        category: `health`,
+        tag: `Health & Medicine`,
+        origin: `Hubble Space Telescope CCDs`,
+        earth: `Digital Mammography Biopsies`,
+        metric: `Sharper tissue imaging`,
+        detail: `Sensors built to convert faint starlight into digital pixels now give radiologists clearer, lower-dose breast biopsy images.`
+      },
+      {
+        id: `sp-knee`,
+        category: `health`,
+        tag: `Health & Medicine`,
+        origin: `ISS Repair Robotic Arm`,
+        earth: `Minimally Invasive Knee Surgery`,
+        metric: `Precision titanium implants`,
+        detail: `Dexterous force-sensing robotic joints funded for space station maintenance guide surgeons without full traumatic joint replacement.`
+      },
+      {
+        id: `sp-cmos`,
+        category: `everyday`,
+        tag: `Everyday Life`,
+        origin: `Interplanetary Probe Cameras`,
+        earth: `Smartphone & Dental CMOS Sensors`,
+        metric: `Billions of devices`,
+        detail: `Miniaturized low-cost active pixel eyes designed for deep-space spacecraft now capture photos inside smartphones and dental X-rays.`
+      },
+      {
+        id: `sp-foam`,
+        category: `everyday`,
+        tag: `Everyday Life`,
+        origin: `1970s Test-Pilot Crash Cushioning`,
+        earth: `Memory Foam Mattresses & Shoes`,
+        metric: `Impact absorption`,
+        detail: `Open-cell viscoelastic foam engineered to protect astronauts during G-force landings now cushions hospital beds, footwear, and prostheses.`
+      },
+      {
+        id: `sp-visor`,
+        category: `everyday`,
+        tag: `Everyday Life`,
+        origin: `Ames Helmet Visor Coating`,
+        earth: `Scratch-Resistant UV Sunglasses`,
+        metric: `10x abrasion resistance`,
+        detail: `Diamond-hard optical coatings developed for astronaut helmets protect consumer sunglasses, ski goggles, and welding masks.`
+      },
+      {
+        id: `sp-ecostress`,
+        category: `climate`,
+        tag: `Climate & Flight`,
+        origin: `JPL ECOSTRESS on the ISS`,
+        earth: `IrriWatch Precision Farming`,
+        metric: `Cuts wasted irrigation`,
+        detail: `Thermal radiometers measure plant water stress from orbit, helping farmers water crops only when soil moisture actually drops.`
+      },
+      {
+        id: `sp-artemis`,
+        category: `climate`,
+        tag: `Climate & Flight`,
+        origin: `Artemis Launch Route Software`,
+        earth: `Alaska Airlines Flight Paths`,
+        metric: `2% jet fuel saved`,
+        detail: `Real-time trajectory optimization cut 28,000 pounds of fuel per 100 commercial flights during airline testing.`
+      }
+    ];
+
+    var ROBOT_CASES = {
+      paro: {
+        title: `PARO Robotic Seal — Dementia & Eldercare`,
+        badge: `SDG 3: Health & Well-Being`,
+        summary: `Used in 80% of nursing homes across Denmark and researched by Dr. Lillian Hung at UBC, PARO behaves like a responsive baby harp seal. It brings quiet residents with dementia out of isolation, lowers anxiety without pet-care burdens, and sparks group conversations among residents, families, and care staff.`,
+        role: `Emotional bridge & conversation catalyst—never a replacement for human caregivers.`,
+        guardrail: `Establish transparent care-home policies on privacy and realistic expectations.`
+      },
+      therabot: {
+        title: `Therabot — Trauma & Pediatric Support`,
+        badge: `SDG 3 & SDG 16: Safe Spaces`,
+        summary: `Developed at Mississippi State University by Prof. Cindy L. Bethel, beagle-inspired Therabot bridges live therapy animals and plush comfort. Social robots also create non-judgmental forensic interview spaces where children who experienced trauma feel safer speaking openly.`,
+        role: `Patient, non-judgmental listener with unlimited patience for repetition.`,
+        guardrail: `Co-designed with clinicians and child-advocacy experts to prevent emotional harm.`
+      },
+      recycling: {
+        title: `Circular Cobots — Solar & EV Battery Disassembly`,
+        badge: `SDG 7 & SDG 9: Clean Industry`,
+        summary: `Collaborative robots highlighted by ESA Automation work safely alongside technicians to sort electronics, dismantle end-of-life EV batteries and solar panels, and cut manufacturing scrap and energy demand.`,
+        role: `Handles hazardous or repetitive disassembly while humans supervise quality and safety.`,
+        guardrail: `Upskills factory workers into robot-data managers rather than displacing livelihoods.`
+      },
+      farming: {
+        title: `Precision Agri-Cobots — Protected Ecosystems`,
+        badge: `SDG 2 & SDG 15: Food & Land`,
+        summary: `From robotic lettuce harvesting to International Federation of Robotics ecosystem monitors, field cobots minimize chemical runoff, conserve water, and reduce pressure on fragile natural habitats.`,
+        role: `Automates delicate tending so farms grow more food on less land.`,
+        guardrail: `Designed for small-footprint deployment to make sustainable farming accessible globally.`
+      }
+    };
+
+    var TOURISM_MODELS = {
+      bhutan: {
+        country: `Bhutan`,
+        scale: `National High-Value, Low-Impact Policy`,
+        lon: 90.43, lat: 27.51,
+        metric: `USD 100 / adult / night SDF (fixed through Aug 31, 2027)`,
+        points: [
+          `Halved from USD 200 in Sept 2023 while keeping visitor limits deliberate.`,
+          `Reinvests fee revenue directly into free public healthcare, education, and cultural conservation.`,
+          `Maintains a constitutional mandate of at least 60% forest cover—remaining carbon-negative.`
+        ]
+      },
+      costarica: {
+        country: `Costa Rica`,
+        scale: `National Ecotourism & Ecosystem Payments`,
+        lon: -83.75, lat: 9.75,
+        metric: `98%+ renewable electricity & ~60% forest cover restored`,
+        points: [
+          `Reversed decades of deforestation through Payment for Environmental Services (PSA) to landowners.`,
+          `Powered by hydropower, geothermal, and wind for an ultra-low operational tourism footprint.`,
+          `Pacuare Reserve hosts guided leatherback sea turtle patrols that fund active marine research.`
+        ]
+      },
+      slovenia: {
+        country: `Slovenia`,
+        scale: `Nationwide Third-Party Certification`,
+        lon: 14.99, lat: 46.15,
+        metric: `200+ members & 59 certified green destinations`,
+        points: [
+          `Green Scheme of Slovenian Tourism (GSST, est. 2014) awards Bronze, Silver, Gold, and Platinum labels.`,
+          `Audited against Global Sustainable Tourism Council (GSTC) and ETIS standards—not self-declared.`,
+          `Capital city Ljubljana earned the scheme's highest Platinum assessment score.`
+        ]
+      },
+      fiji: {
+        country: `Six Senses Fiji`,
+        scale: `Off-Grid Solar Luxury Resort (Malolo Island)`,
+        lon: 177.15, lat: -17.75,
+        metric: `100% solar microgrid with Tesla battery storage`,
+        points: [
+          `First microgrid in Fiji with Tesla batteries—one of the largest off-grid solar resorts in the Southern Hemisphere.`,
+          `Rainwater harvesting and reverse-osmosis water refinery eliminate single-use plastic bottles.`,
+          `Worm-based septic treatment and local Fijian artisan sourcing close resource loops.`
+        ]
+      },
+      mdumbi: {
+        country: `Mdumbi, South Africa`,
+        scale: `Community-Based Eco-Tourism`,
+        lon: 29.21, lat: -31.93,
+        metric: `Shared local ownership & community project funding`,
+        points: [
+          `Local residents hold direct equity and leadership in the coastal lodge rather than foreign chains.`,
+          `Tourism profits flow straight into neighborhood education, clean water, and cultural exchange.`,
+          `Demonstrates GSTC socioeconomic empowerment on a grassroots scale.`
+        ]
+      }
+    };
+
+    var DEFAULT_SAMPLE_PLEDGES = [
+      {
+        id: `sample-1`,
+        author: `Aarav — Grade 5 Space Group`,
+        pillar: `Space Exploration`,
+        loi: `LOI 2: Perspectives & Expression`,
+        note: `I folded a paper Kresling cylinder in class! Next, I want to test how thick paper vs. flexible hinges change the energy needed to close it.`,
+        createdAt: `Sample Entry`
+      },
+      {
+        id: `sample-2`,
+        author: `Sofia — Grade 5 Eco-Travelers`,
+        pillar: `Sustainable Tourism`,
+        loi: `LOI 3: Responsible Positive Change`,
+        note: `Our family pledges to bring refillable bottles on trips and look for GSTC-certified lodges that hire local guides.`,
+        createdAt: `Sample Entry`
+      }
+    ];
+
+    /* =====================================================================
+       STATE & PERSISTENCE (notebookAppApi shim + safe fallback)
+       ===================================================================== */
+    var appState = {
+      loiFilter: `all`,
+      kreslingPct: 15,
+      spinoffFilter: `all`,
+      robotCase: `paro`,
+      tourismId: `bhutan`,
+      pledges: []
+    };
+
+    var impactChartInstance = null;
+    var tourismChartInstance = null;
+
+    function getToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    async function persistState() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+          await window.notebookAppApi.setAppState(appState);
+        }
+      } catch (err) {
+        // Ignore persistence errors in standalone preview
+      }
+    }
+
+    /* =====================================================================
+       SECTION 1: LOI MATRIX
+       ===================================================================== */
+    function setLoiFilter(filterKey) {
+      appState.loiFilter = filterKey;
+      var keys = [`all`, `loi1`, `loi2`, `loi3`];
+      keys.forEach(function(k) {
+        var btn = document.getElementById(`loi-btn-` + (k === `all` ? `all` : k.replace(`loi`, ``)));
+        if (btn) {
+          var active = (k === filterKey);
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        }
+      });
+
+      var meta = LOI_META[filterKey] || LOI_META.all;
+      var tagEl = document.getElementById(`loi-banner-tag`);
+      var textEl = document.getElementById(`loi-banner-text`);
+      if (tagEl) tagEl.textContent = meta.tag;
+      if (textEl) textEl.textContent = meta.text;
+
+      renderLoiMatrix();
+      persistState();
+    }
+
+    function renderLoiMatrix() {
+      var grid = document.getElementById(`loi-matrix-grid`);
+      if (!grid) return;
+
+      var f = appState.loiFilter;
+      var html = MATRIX_PILLARS.map(function(p, idx) {
+        var cardClass = (idx % 2 === 0) ? `ink-block pillar-matrix-card` : `ink-block-alt pillar-matrix-card`;
+        var rows = [
+          { key: `loi1`, label: `LOI 1 // Shaping Experiences`, text: p.loi1 },
+          { key: `loi2`, label: `LOI 2 // Perspectives & Expression`, text: p.loi2 },
+          { key: `loi3`, label: `LOI 3 // Responsible Innovation`, text: p.loi3 }
+        ].map(function(r) {
+          var cls = `loi-item`;
+          if (f !== `all`) {
+            cls += (f === r.key) ? ` is-highlighted` : ` is-dimmed`;
+          }
+          return `<div class="${cls}">
+            <span class="loi-tag">${r.label}</span>
+            <span>${r.text}</span>
+          </div>`;
+        }).join(``);
+
+        return `<article class="${cardClass}">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-sm);">
+            <h3 class="subhead">${p.title}</h3>
+            <span class="stamp">${p.badge}</span>
+          </div>
+          ${rows}
+        </article>`;
+      }).join(``);
+
+      grid.innerHTML = html;
+    }
+
+    /* =====================================================================
+       SECTION 2: CONICAL KRESLING SIMULATOR & NASA SPINOFFS
+       ===================================================================== */
+    function setKreslingPreset(pct) {
+      var slider = document.getElementById(`kresling-slider`);
+      if (slider) slider.value = pct;
+      updateKresling(pct);
+      persistState();
+    }
+
+    function updateKresling(rawVal) {
+      var pct = Math.max(0, Math.min(100, Number(rawVal) || 0));
+      appState.kreslingPct = pct;
+      var t = pct / 100; // 0 = deployed open, 1 = folded bi-stable closed
+
+      var percentLabel = document.getElementById(`kresling-percent-label`);
+      var apertureOut = document.getElementById(`readout-aperture`);
+      var powerOut = document.getElementById(`readout-power`);
+      var lockOut = document.getElementById(`readout-lock`);
+      var topLabel = document.getElementById(`kresling-aperture-label`);
+
+      // Geometry: 6-sided conical Kresling frustum
+      var cx = 210;
+      var baseY = 205;
+      var topY = 55 + t * 88; // compresses downward during fold
+      var baseR = 110;
+      var topR = 88 - t * 76; // radial closure: top aperture narrows from 88 to 12
+      var twist = t * (Math.PI / 2.6); // rotational twist angle phi
+      var sides = 6;
+
+      var basePts = [];
+      var topPts = [];
+      for (var i = 0; i < sides; i++) {
+        var aBase = (i / sides) * Math.PI * 2 - Math.PI / 2;
+        var aTop = aBase + twist;
+        basePts.push([cx + Math.cos(aBase) * baseR, baseY + Math.sin(aBase) * 26]);
+        topPts.push([cx + Math.cos(aTop) * topR, topY + Math.sin(aTop) * (20 - t * 13)]);
+      }
+
+      var svgParts = [];
+      // Bottom enclosure ellipse
+      svgParts.push(`<ellipse cx="${cx}" cy="${baseY}" rx="${baseR}" ry="26" fill="var(--surface-container-high)" stroke="var(--outline)" stroke-width="2"/>`);
+
+      // Draw Kresling triangular PLA facets & TPU creases
+      for (var j = 0; j < sides; j++) {
+        var next = (j + 1) % sides;
+        var b1 = basePts[j];
+        var b2 = basePts[next];
+        var t1 = topPts[j];
+        var t2 = topPts[next];
+
+        // Two triangles per panel pair (Mountain + Valley Kresling diagonals)
+        var fillA = (j % 2 === 0) ? `var(--data-1)` : `var(--surface-container-low)`;
+        var fillOpA = (j % 2 === 0) ? `0.22` : `0.78`;
+        svgParts.push(`<polygon points="${b1[0].toFixed(1)},${b1[1].toFixed(1)} ${b2[0].toFixed(1)},${b2[1].toFixed(1)} ${t2[0].toFixed(1)},${t2[1].toFixed(1)}" fill="${fillA}" fill-opacity="${fillOpA}" stroke="var(--outline)" stroke-width="2"/>`);
+        svgParts.push(`<polygon points="${b1[0].toFixed(1)},${b1[1].toFixed(1)} ${t2[0].toFixed(1)},${t2[1].toFixed(1)} ${t1[0].toFixed(1)},${t1[1].toFixed(1)}" fill="var(--secondary)" fill-opacity="0.28" stroke="var(--outline)" stroke-width="2"/>`);
+        // Flexible TPU hinge diagonal highlight
+        svgParts.push(`<line x1="${b1[0].toFixed(1)}" y1="${b1[1].toFixed(1)}" x2="${t2[0].toFixed(1)}" y2="${t2[1].toFixed(1)}" stroke="var(--tertiary)" stroke-width="2.5" stroke-dasharray="5 3"/>`);
+      }
+
+      // Top valve ring
+      svgParts.push(`<ellipse cx="${cx}" cy="${topY.toFixed(1)}" rx="${Math.max(8, topR).toFixed(1)}" ry="${Math.max(4, 20 - t * 13).toFixed(1)}" fill="var(--primary-container)" fill-opacity="0.65" stroke="var(--outline)" stroke-width="2.5"/>`);
+
+      var geomEl = document.getElementById(`kresling-geometry`);
+      if (geomEl) geomEl.innerHTML = svgParts.join(``);
+
+      // Debris object drifting in -> trapped inside enclosure
+      var debrisY = 38 + Math.min(1, t * 1.15) * 124;
+      var debrisEl = document.getElementById(`kresling-debris`);
+      if (debrisEl) {
+        debrisEl.innerHTML = `<polygon points="${cx - 12},${debrisY} ${cx + 4},${debrisY - 11} ${cx + 15},${debrisY + 2} ${cx - 2},${debrisY + 12}" fill="var(--primary-container)" stroke="var(--outline)" stroke-width="2"/>
+          <circle cx="${cx + 2}" cy="${debrisY}" r="3" fill="var(--tertiary)"/>`;
+      }
+
+      // Bi-stable double-well energy curve U(t) = A*(t-0.12)^2 * (t-0.88)^2
+      var curveParts = [];
+      for (var s = 0; s <= 40; s++) {
+        var u = s / 40;
+        var px = 42 + u * 290;
+        // Double well peaking around u=0.5, minima at u=0.12 and u=0.88
+        var well = 6.2 * Math.pow((u - 0.12) * (u - 0.88), 2) * 100;
+        var py = 96 - Math.min(68, well);
+        curveParts.push((s === 0 ? `M` : `L`) + px.toFixed(1) + `,` + py.toFixed(1));
+      }
+      var curvePath = document.getElementById(`energy-curve-path`);
+      if (curvePath) curvePath.setAttribute(`d`, curveParts.join(` `));
+
+      var curWell = 6.2 * Math.pow((t - 0.12) * (t - 0.88), 2) * 100;
+      var markerX = 42 + t * 290;
+      var markerY = 96 - Math.min(68, curWell);
+      var markerEl = document.getElementById(`energy-marker`);
+      if (markerEl) {
+        markerEl.setAttribute(`cx`, markerX.toFixed(1));
+        markerEl.setAttribute(`cy`, markerY.toFixed(1));
+      }
+
+      // Text readouts
+      var aperturePct = Math.max(4, Math.round((1 - t * 0.94) * 100));
+      var stateText = `Mid-Fold Actuation`;
+      var holdingPower = `Servo Active`;
+      var lockStatus = `Closing…`;
+
+      if (pct <= 22) {
+        stateText = `Stable State 1 (Open)`;
+        holdingPower = `0.0 W`;
+        lockStatus = `Open`;
+      } else if (pct >= 80) {
+        stateText = `Stable State 2 (Locked)`;
+        holdingPower = `0.0 W`;
+        lockStatus = `Sealed`;
+      }
+
+      if (percentLabel) percentLabel.textContent = `${pct}% — ${stateText}`;
+      if (apertureOut) apertureOut.textContent = `${aperturePct}%`;
+      if (powerOut) powerOut.textContent = holdingPower;
+      if (lockOut) lockOut.textContent = lockStatus;
+      if (topLabel) {
+        topLabel.textContent = pct >= 80
+          ? `TOP VALVE APERTURE: SEALED (DEBRIS LOCKED)`
+          : (pct <= 22 ? `TOP VALVE APERTURE: OPEN FOR CAPTURE` : `TOP VALVE CLOSING: PANEL DEFORMATION`);
+      }
+    }
+
+    function filterSpinoffs(cat) {
+      appState.spinoffFilter = cat;
+      var btns = [`all`, `health`, `everyday`, `climate`];
+      btns.forEach(function(b) {
+        var el = document.getElementById(`spin-btn-` + b);
+        if (el) {
+          var active = (b === cat);
+          el.classList.toggle(`is-active`, active);
+          el.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        }
+      });
+      renderSpinoffs();
+      persistState();
+    }
+
+    function renderSpinoffs() {
+      var grid = document.getElementById(`spinoff-grid`);
+      if (!grid) return;
+
+      var items = SPINOFFS.filter(function(s) {
+        return appState.spinoffFilter === `all` || s.category === appState.spinoffFilter;
+      });
+
+      grid.innerHTML = items.map(function(item, idx) {
+        var cardClass = (idx % 2 === 0) ? `ink-block spinoff-card` : `ink-block-alt spinoff-card`;
+        return `<article class="${cardClass}">
+          <div>
+            <div class="spinoff-meta">
+              <span class="stamp">${item.tag}</span>
+              <span class="arrow-bridge">${item.metric}</span>
+            </div>
+            <p class="kicker" style="margin-top:var(--space-sm); color:var(--primary);">${item.origin} &rarr;</p>
+            <h4 class="subhead" style="margin-top:var(--space-xs);">${item.earth}</h4>
+          </div>
+          <p class="prose">${item.detail}</p>
+        </article>`;
+      }).join(``);
+    }
+
+    /* =====================================================================
+       SECTION 3: ROBOTICS & AI FOR GOOD
+       ===================================================================== */
+    function selectRobotCase(key) {
+      appState.robotCase = key;
+      var keys = [`paro`, `therabot`, `recycling`, `farming`];
+      keys.forEach(function(k) {
+        var btn = document.getElementById(`bot-btn-` + k);
+        if (btn) {
+          var active = (k === key);
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        }
+      });
+      renderRobotDossier();
+      persistState();
+    }
+
+    function renderRobotDossier() {
+      var box = document.getElementById(`robot-dossier`);
+      var data = ROBOT_CASES[appState.robotCase] || ROBOT_CASES.paro;
+      if (!box) return;
+
+      box.innerHTML = `<span class="stamp stamp-yellow">${data.badge}</span>
+        <h3 class="subhead">${data.title}</h3>
+        <p class="prose">${data.summary}</p>
+        <div style="display:grid; gap:var(--space-xs); border-top:var(--ink-hairline); padding-top:var(--space-sm);">
+          <div><strong>Human-Centered Role:</strong> ${data.role}</div>
+          <div><strong>Ethical Guardrail:</strong> ${data.guardrail}</div>
+        </div>`;
+    }
+
+    function initImpactChart() {
+      var canvas = document.getElementById(`impact-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      var cBlue = getToken(`--data-1`);
+      var cMagenta = getToken(`--data-2`);
+      var cNavy = getToken(`--data-3`);
+      var cOrange = getToken(`--data-4`);
+      var ink = getToken(`--on-surface`);
+      var gridColor = getToken(`--outline-variant`);
+
+      if (impactChartInstance) impactChartInstance.destroy();
+      impactChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `Costa Rica Renewable Grid`,
+            `NASA Cardiac Lead Success`,
+            `Denmark PARO Care Homes`,
+            `Commercial Space Share`,
+            `Travelers Want Local Benefit`
+          ],
+          datasets: [{
+            label: `Verified Percentage (%)`,
+            data: [98, 96.4, 80, 78, 73],
+            backgroundColor: [cBlue, cMagenta, cNavy, cOrange, cBlue],
+            borderColor: ink,
+            borderWidth: 2,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: `y`,
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) { return ` ${ctx.parsed.x}%`; }
+              }
+            }
+          },
+          scales: {
+            x: {
+              min: 0,
+              max: 100,
+              grid: { color: gridColor },
+              ticks: {
+                color: ink,
+                font: { family: `Space Mono`, size: 11 },
+                callback: function(v) { return v + `%`; }
+              }
+            },
+            y: {
+              grid: { display: false },
+              ticks: {
+                color: ink,
+                font: { family: `Space Mono`, size: 11, weight: `700` }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    /* =====================================================================
+       SECTION 4: SUSTAINABLE TOURISM MAP + DOSSIER + CHART
+       ===================================================================== */
+    function selectTourism(id) {
+      appState.tourismId = id;
+      var keys = [`bhutan`, `costarica`, `slovenia`, `fiji`, `mdumbi`];
+      keys.forEach(function(k) {
+        var btn = document.getElementById(`tour-btn-` + k);
+        if (btn) {
+          var active = (k === id);
+          btn.classList.toggle(`is-active`, active);
+          btn.setAttribute(`aria-pressed`, active ? `true` : `false`);
+        }
+      });
+      renderTourismDossier();
+      highlightMapMarker();
+      persistState();
+    }
+
+    function renderTourismDossier() {
+      var box = document.getElementById(`tourism-dossier`);
+      var d = TOURISM_MODELS[appState.tourismId] || TOURISM_MODELS.bhutan;
+      if (!box) return;
+
+      var listHtml = d.points.map(function(pt) {
+        return `<li style="margin-bottom:var(--space-xs);">${pt}</li>`;
+      }).join(``);
+
+      box.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:var(--space-sm);">
+          <span class="stamp">${d.scale}</span>
+          <span class="kicker">${d.lat.toFixed(1)}°, ${d.lon.toFixed(1)}°</span>
+        </div>
+        <h3 class="subhead">${d.country}</h3>
+        <p class="arrow-bridge" style="margin:0;">${d.metric}</p>
+        <ul style="margin:var(--space-xs) 0 0; padding-left:1.25rem;">${listHtml}</ul>`;
+    }
+
+    var mapMarkerSelection = null;
+
+    function highlightMapMarker() {
+      if (!mapMarkerSelection) return;
+      mapMarkerSelection
+        .attr(`r`, function(d) { return d.id === appState.tourismId ? 10 : 7; })
+        .attr(`fill`, function(d) {
+          return d.id === appState.tourismId ? `var(--primary-container)` : `var(--secondary)`;
+        });
+    }
+
+    function initTourismMap() {
+      var svgEl = document.getElementById(`tourism-map-svg`);
+      if (!svgEl || typeof d3 === `undefined`) return;
+
+      var svg = d3.select(svgEl);
+      svg.selectAll(`*`).remove();
+
+      var width = 720;
+      var height = 380;
+      var projection = d3.geoNaturalEarth1()
+        .scale(132)
+        .translate([width / 2, height / 2 + 12]);
+      var path = d3.geoPath(projection);
+
+      // Graticule layer
+      svg.append(`path`)
+        .datum(d3.geoGraticule10())
+        .attr(`d`, path)
+        .attr(`fill`, `none`)
+        .attr(`stroke`, `var(--outline-variant)`)
+        .attr(`stroke-width`, 0.7)
+        .attr(`stroke-dasharray`, `3 3`);
+
+      var landGroup = svg.append(`g`).attr(`class`, `land-layer`);
+      var markerGroup = svg.append(`g`).attr(`class`, `marker-layer`);
+
+      var nodes = Object.keys(TOURISM_MODELS).map(function(id) {
+        var m = TOURISM_MODELS[id];
+        return { id: id, country: m.country, lon: m.lon, lat: m.lat };
+      });
+
+      function drawMarkers() {
+        markerGroup.selectAll(`g.map-node`).remove();
+        var g = markerGroup.selectAll(`g.map-node`)
+          .data(nodes)
+          .enter()
+          .append(`g`)
+          .attr(`class`, `map-node`)
+          .attr(`transform`, function(d) {
+            var coords = projection([d.lon, d.lat]);
+            return `translate(${coords[0]}, ${coords[1]})`;
+          })
+          .style(`cursor`, `pointer`)
+          .attr(`tabindex`, `0`)
+          .attr(`role`, `button`)
+          .attr(`aria-label`, function(d) { return `Select ` + d.country; })
+          .on(`click`, function(event, d) { selectTourism(d.id); })
+          .on(`keydown`, function(event, d) {
+            if (event.key === `Enter` || event.key === ` `) {
+              event.preventDefault();
+              selectTourism(d.id);
+            }
+          });
+
+        mapMarkerSelection = g.append(`circle`)
+          .attr(`r`, 7)
+          .attr(`stroke`, `var(--outline)`)
+          .attr(`stroke-width`, 2.5);
+
+        g.append(`text`)
+          .attr(`y`, -13)
+          .attr(`text-anchor`, `middle`)
+          .attr(`font-family`, `Space Mono, monospace`)
+          .attr(`font-size`, `10`)
+          .attr(`font-weight`, `700`)
+          .attr(`fill`, `var(--on-surface)`)
+          .text(function(d) { return d.country; });
+
+        highlightMapMarker();
+      }
+
+      drawMarkers();
+
+      if (typeof topojson !== `undefined`) {
+        d3.json(`https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json`)
+          .then(function(topo) {
+            if (!topo || !topo.objects || !topo.objects.countries) return;
+            var countries = topojson.feature(topo, topo.objects.countries);
+            landGroup.selectAll(`path`)
+              .data(countries.features)
+              .enter()
+              .append(`path`)
+              .attr(`d`, path)
+              .attr(`fill`, `var(--surface-container)`)
+              .attr(`stroke`, `var(--outline)`)
+              .attr(`stroke-width`, 0.7);
+          })
+          .catch(function() {
+            // Graticule + plotted coordinates remain cleanly legible offline
+          });
+      }
+    }
+
+    function initTourismChart() {
+      var canvas = document.getElementById(`tourism-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      var cBlue = getToken(`--data-1`);
+      var cMagenta = getToken(`--data-2`);
+      var ink = getToken(`--on-surface`);
+      var gridColor = getToken(`--outline-variant`);
+
+      if (tourismChartInstance) tourismChartInstance.destroy();
+      tourismChartInstance = new Chart(canvas, {
+        type: `bar`,
+        data: {
+          labels: [
+            `Aware of Impact (2025)`,
+            `Want Local Benefit (2025)`,
+            `Leave Place Better (2025)`,
+            `Market: 2022 ($172B)`,
+            `Market: 2028 Est. ($374B)`
+          ],
+          datasets: [{
+            label: `Value`,
+            data: [53, 73, 69, 172, 374],
+            backgroundColor: [cBlue, cBlue, cBlue, cMagenta, cMagenta],
+            borderColor: ink,
+            borderWidth: 2,
+            borderRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  return ctx.dataIndex < 3 ? ` ${ctx.parsed.y}% of travelers` : ` $${ctx.parsed.y} Billion USD`;
+                }
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: gridColor },
+              ticks: { color: ink, font: { family: `Space Mono`, size: 10 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { color: ink, font: { family: `Space Mono`, size: 9 } }
+            }
+          }
+        }
+      });
+    }
+
+    /* =====================================================================
+       SECTION 5: PYP ACTION PLEDGE BOARD (with notebookAppApi persistence)
+       ===================================================================== */
+    function renderPledgeBoard() {
+      var container = document.getElementById(`pledge-board-container`);
+      var countBadge = document.getElementById(`pledge-count-badge`);
+      if (!container) return;
+
+      var count = appState.pledges.length;
+      if (countBadge) countBadge.textContent = `${count} ${count === 1 ? `Note` : `Notes`} Pinned`;
+
+      if (count === 0) {
+        container.innerHTML = `<div class="empty-state">
+          <span class="stamp stamp-yellow">Ready for Ideas</span>
+          <h4 class="subhead">No action pledges pinned yet</h4>
+          <p class="prose">Share your own Grade 5 exhibition wonder question or sustainability pledge on the left—or load sample student reflections to preview how the zine board works.</p>
+          <button type="button" class="riso-btn riso-btn-secondary" onclick="loadSamplePledges()">Load Student Examples</button>
+        </div>`;
+        return;
+      }
+
+      container.innerHTML = `<div class="pledge-list">` + appState.pledges.map(function(p) {
+        return `<article class="pledge-card">
+          <div class="pledge-card-head">
+            <span class="stamp">${escapeHtml(p.pillar)}</span>
+            <span class="kicker">${escapeHtml(p.loi)}</span>
+          </div>
+          <p class="prose">${escapeHtml(p.note)}</p>
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.85rem; color:var(--on-surface-variant);">
+            <strong>— ${escapeHtml(p.author)}</strong>
+            <span>${escapeHtml(p.createdAt)}</span>
+          </div>
+        </article>`;
+      }).join(``) + `</div>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || ``)
+        .replace(/&/g, `&amp;`)
+        .replace(/</g, `&lt;`)
+        .replace(/>/g, `&gt;`)
+        .replace(/"/g, `&quot;`)
+        .replace(/'/g, `&#39;`);
+    }
+
+    function setPledgeStatus(msg, isError) {
+      var status = document.getElementById(`pledge-status`);
+      if (!status) return;
+      status.textContent = msg;
+      status.classList.remove(`is-error`, `is-success`);
+      if (msg) status.classList.add(isError ? `is-error` : `is-success`);
+    }
+
+    function handlePledgeSubmit(event) {
+      event.preventDefault();
+      var authorEl = document.getElementById(`pledge-author`);
+      var pillarEl = document.getElementById(`pledge-pillar`);
+      var loiEl = document.getElementById(`pledge-loi`);
+      var noteEl = document.getElementById(`pledge-note`);
+
+      var author = authorEl ? authorEl.value.trim() : ``;
+      var pillar = pillarEl ? pillarEl.value : `Space Exploration`;
+      var loi = loiEl ? loiEl.value : `LOI 1: Shaping Experiences`;
+      var note = noteEl ? noteEl.value.trim() : ``;
+
+      if (author.length < 2) {
+        setPledgeStatus(`Missing name: enter your name or group (at least 2 characters).`, true);
+        if (authorEl) authorEl.focus();
+        return;
+      }
+      if (note.length < 12) {
+        setPledgeStatus(`Too brief: write at least 12 characters describing your pledge or question.`, true);
+        if (noteEl) noteEl.focus();
+        return;
+      }
+
+      appState.pledges.unshift({
+        id: `p-` + Date.now(),
+        author: author,
+        pillar: pillar,
+        loi: loi,
+        note: note,
+        createdAt: `Pinned today`
+      });
+
+      if (authorEl) authorEl.value = ``;
+      if (noteEl) noteEl.value = ``;
+      setPledgeStatus(`Pinned! Your reflection has been added to the PYP Zine Board.`, false);
+      renderPledgeBoard();
+      persistState();
+    }
+
+    function loadSamplePledges() {
+      var existingIds = appState.pledges.map(function(p) { return p.id; });
+      DEFAULT_SAMPLE_PLEDGES.forEach(function(sample) {
+        if (existingIds.indexOf(sample.id) === -1) {
+          appState.pledges.push(sample);
+        }
+      });
+      setPledgeStatus(`Loaded sample Grade 5 student entries.`, false);
+      renderPledgeBoard();
+      persistState();
+    }
+
+    function clearPledges(btn) {
+      if (appState.pledges.length === 0) {
+        setPledgeStatus(`The board is already empty.`, false);
+        return;
+      }
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Click again to clear`;
+        setPledgeStatus(`Confirmation: click "Click again to clear" to remove all pinned notes.`, false);
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Clear Board`;
+      }
+      appState.pledges = [];
+      setPledgeStatus(`Board cleared.`, false);
+      renderPledgeBoard();
+      persistState();
+    }
+
+    function exportPledgesCsv() {
+      if (appState.pledges.length === 0) {
+        setPledgeStatus(`Nothing to export yet—pin a note or load examples first.`, true);
+        return;
+      }
+      var lines = [`Author,Pillar,Line of Inquiry,Note,Timestamp`];
+      appState.pledges.forEach(function(p) {
+        var row = [p.author, p.pillar, p.loi, p.note, p.createdAt].map(function(cell) {
+          return `"` + String(cell || ``).replace(/"/g, `""`) + `"`;
+        }).join(`,`);
+        lines.push(row);
+      });
+      var csv = lines.join(`\n`);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csv,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: `pyp_exhibition_pledges.csv`
+        });
+        setPledgeStatus(`Exported CSV file.`, false);
+      } else {
+        var blob = new Blob([csv], { type: `text/csv;charset=utf-8;` });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement(`a`);
+        link.href = url;
+        link.download = `pyp_exhibition_pledges.csv`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        setPledgeStatus(`Downloaded pyp_exhibition_pledges.csv.`, false);
+      }
+    }
+
+    /* =====================================================================
+       REVEAL OBSERVER & INITIALIZATION
+       ===================================================================== */
+    function setupRevealObserver() {
+      var sections = document.querySelectorAll(`.reveal-section`);
+      if (!(`IntersectionObserver` in window)) {
+        sections.forEach(function(el) { el.classList.add(`is-visible`); });
+        return;
+      }
+      var io = new IntersectionObserver(function(entries, obs) {
+        entries.forEach(function(entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add(`is-visible`);
+          obs.unobserve(entry.target);
+        });
+      }, { threshold: 0.1 });
+      sections.forEach(function(el) { io.observe(el); });
+    }
+
+    async function initApp() {
+      try {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.loiFilter) appState.loiFilter = saved.loiFilter;
+            if (typeof saved.kreslingPct === `number`) appState.kreslingPct = saved.kreslingPct;
+            if (saved.spinoffFilter) appState.spinoffFilter = saved.spinoffFilter;
+            if (saved.robotCase) appState.robotCase = saved.robotCase;
+            if (saved.tourismId) appState.tourismId = saved.tourismId;
+            if (Array.isArray(saved.pledges)) appState.pledges = saved.pledges;
+          }
+        }
+      } catch (err) {
+        // Proceed with defaults
+      }
+
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+
+      setLoiFilter(appState.loiFilter);
+      var slider = document.getElementById(`kresling-slider`);
+      if (slider) slider.value = appState.kreslingPct;
+      updateKresling(appState.kreslingPct);
+      filterSpinoffs(appState.spinoffFilter);
+      selectRobotCase(appState.robotCase);
+      initImpactChart();
+      initTourismMap();
+      selectTourism(appState.tourismId);
+      initTourismChart();
+      renderPledgeBoard();
+      setupRevealObserver();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>
